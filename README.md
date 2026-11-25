@@ -1,10 +1,11 @@
 # emoji-picker
 
-A small GTK 3 window to pick an emoji: it goes to the clipboard (or, with
-`--print`, to standard output). Works with any emoji font, Twemoji Mozilla
+A small GTK 3 window to pick an emoji: it goes to the clipboard, is typed
+into the window you were in (`--type`), or printed (`--print`). Works with any emoji font, Twemoji Mozilla
 included, where GTK 3's own chooser stays empty.
 
-- search by name and keywords, in the desktop's language (GTK's emoji data);
+- search by name and keywords, in the desktop's language and in English
+  (GTK's emoji data);
 - sections, recently used ones (shared with GTK's chooser);
 - the hand by the search: skin tone for all emoji that have tones; right click
   (or the Menu key, or a long press) on one emoji: its own tone;
@@ -21,8 +22,18 @@ its owner runs (like `xclip`). A clipboard manager also gets a copy.
 
 ```sh
 emoji-picker            # copy to the clipboard
-emoji-picker --print    # print, e.g. for scripts: xdotool type "$(emoji-picker -p)"
+emoji-picker --type     # type it into the window that had the focus
+emoji-picker --print    # print it, for scripts; exit status 1 if closed without one
 ```
+
+One program runs at a time. Started again, it shows its window, or hides it
+when the window is in front: bind `emoji-picker --type` to a key, and the
+same key opens and closes it. `--print` always shows the window and gets the
+emoji. (Needs a D-Bus session, as usual; without one each start is on its own.)
+
+`--type` uses `xdotool` (X11) or `wtype` (Wayland) when installed, else the
+emoji goes to the clipboard. With 📌 down, the line is typed when the window
+is closed (Esc).
 
 Needs GTK 3 only. An emoji font (noto-fonts-emoji, ttf-twemoji-mozilla...)
 is needed to see emoji at all.
@@ -46,7 +57,8 @@ GPL-2.0-or-later.
 (или с `--print` в стандартный вывод). Работает с любым шрифтом эмодзи, в том
 числе с Twemoji Mozilla, с которым окно выбора GTK 3 пустое.
 
-- поиск по названию и ключевым словам на языке системы, разделы, недавние;
+- поиск по названию и ключевым словам на языке системы и по-английски, разделы,
+  недавние;
 - рука у поиска: оттенок кожи для всех эмодзи; правая кнопка на эмодзи: его
   собственный оттенок;
 - Ctrl+колесо, Ctrl+плюс/минус/0 или кнопки у поиска: размер;
@@ -54,6 +66,11 @@ GPL-2.0-or-later.
 - 📌 внизу: окно не закрывается, можно выбрать несколько. Каждое выбранное
   добавляется в строку внизу, в буфере обмена вся строка (её можно править,
   ✕ очищает). Запоминается.
+
+`emoji-picker --type` набирает выбранное в окно, где был фокус (нужен
+`xdotool`, под Wayland `wtype`); `--print` печатает. Запускается одна копия:
+повторный запуск показывает окно или прячет его, если оно впереди, так что
+одна горячая клавиша и открывает, и закрывает.
 
 После выбора окно закрывается, а программа ждёт в фоне, пока не скопируют
 что-то другое: в X11 буфер обмена живёт, пока работает его владелец.

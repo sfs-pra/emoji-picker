@@ -1,5 +1,6 @@
 /*
- *  emoji-picker - pick an emoji, get it on the clipboard (or printed with --print)
+ *  emoji-picker - pick an emoji: on the clipboard, typed into the window you were in
+ *  (--type), or printed (--print)
  *
  *  The window is emojipicker.c, the chooser l3afpad uses too. With an emoji picked the
  *  window goes away, but the program stays in the background while the clipboard is
@@ -7,7 +8,11 @@
  *  and ends when something else is copied. A clipboard manager gets it as well.
  *
  *  With 📌 down the window stays: each emoji picked is added to a line at the bottom,
- *  and the clipboard holds that whole line (which can be edited).
+ *  and the clipboard holds that whole line (which can be edited); with --type the line
+ *  is typed when the window is closed.
+ *
+ *  One program runs at a time: starting it again shows its window, or hides it when it
+ *  is in front, so one hotkey opens and closes it.
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -17,11 +22,17 @@
 
 #include "emojipicker.h"
 
-#define VERSION "1.1"
+#define VERSION "1.2"
+#define TYPE_DELAY 250 /* ms for the window manager to give the focus back */
 
-static gboolean opt_print, opt_version;
+static GtkApplication *app;
 static GtkWidget *window, *keep, *collected;
-static gboolean owner; /* the clipboard is ours */
+static gboolean owner;			/* the clipboard is ours */
+static gboolean mode_print, mode_type;	/* of the start that showed the window */
+static GApplicationCommandLine *caller;	/* --print: the start waiting for the emoji */
+static gboolean printed;
+static gint busy;			/* typing in progress */
+static gint exit_code;			/* 1: --print in this process ended without an emoji */
 
 /* The few texts in the desktop's language, else English (GTK has none of them). */
 enum { T_KEEP, T_COLLECTED };
@@ -72,6 +83,22 @@ static void keep_save(gboolean on)
 	g_free(path);
 }
 
+/* ---- ending ------------------------------------------------------------------------------- */
+
+static gboolean quit_later(gpointer data)
+{
+	if (!gtk_widget_get_visible(window) && !owner && !busy)
+		g_application_quit(G_APPLICATION(app));
+	return G_SOURCE_REMOVE;
+}
+
+/* With the window hidden, the program ends when it holds nothing: no clipboard, no typing.
+ * In an idle call: after the chooser's own idle work, the recent ones. */
+static void maybe_quit(void)
+{
+	g_idle_add(quit_later, NULL);
+}
+
 /* ---- the clipboard ------------------------------------------------------------------------ */
 
 static void on_clipboard_get(GtkClipboard *clipboard, GtkSelectionData *selection, guint info, gpointer data)
@@ -84,8 +111,7 @@ static void on_clipboard_clear(GtkClipboard *clipboard, gpointer data)
 {
 	g_free(data);
 	owner = FALSE;
-	if (!gtk_widget_get_visible(window))
-		gtk_main_quit();
+	maybe_quit();
 }
 
 static void copy(const gchar *s)
@@ -106,34 +132,85 @@ static void copy(const gchar *s)
 	gtk_target_list_unref(list);
 }
 
-/* ---- the window --------------------------------------------------------------------------- */
+/* ---- typing into the window that had the focus ------------------------------------------- */
 
-static gboolean quit_later(gpointer data)
+static gboolean type_now(gpointer data)
 {
-	gtk_main_quit();
+	gchar *s = data;
+	gboolean wayland = g_getenv("WAYLAND_DISPLAY") != NULL;
+	gchar *tool = g_find_program_in_path(wayland ? "wtype" : "xdotool");
+	GError *error = NULL;
+
+	if (tool) {
+		gchar *xdo[] = { tool, "type", "--clearmodifiers", "--", s, NULL };
+		gchar *wt[] = { tool, "--", s, NULL };
+
+		if (!g_spawn_sync(NULL, wayland ? wt : xdo, NULL, 0, NULL, NULL, NULL, NULL, NULL, &error)) {
+			g_printerr("emoji-picker: %s\n", error->message);
+			g_error_free(error);
+			copy(s);
+		}
+	} else {
+		g_printerr("emoji-picker: --type needs %s; the emoji is on the clipboard\n", wayland ? "wtype" : "xdotool");
+		copy(s);
+	}
+	g_free(tool);
+	g_free(s);
+	busy--;
+	maybe_quit();
 	return G_SOURCE_REMOVE;
 }
 
-/* Closed: the program stays while the clipboard is its own. */
+static void type_later(const gchar *s)
+{
+	busy++;
+	g_timeout_add(TYPE_DELAY, type_now, g_strdup(s));
+}
+
+/* ---- the window --------------------------------------------------------------------------- */
+
+static void release_caller(void)
+{
+	if (!caller)
+		return;
+	if (!printed)
+		g_application_command_line_set_exit_status(caller, 1);
+	g_clear_object(&caller);	/* that start ends now */
+}
+
 static void close_window(void)
 {
+	const gchar *line = gtk_entry_get_text(GTK_ENTRY(collected));
+
 	gtk_widget_hide(window);
-	if (!owner)
-		g_idle_add(quit_later, NULL); /* after the chooser's own idle work: the recent ones */
+	if (mode_print && !printed && !caller)
+		exit_code = 1;
+	if (mode_type && gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(keep)) && *line)
+		type_later(line);
+	gtk_entry_set_text(GTK_ENTRY(collected), "");
+	release_caller();
+	maybe_quit();
 }
 
 static void picked(const gchar *emoji, gpointer data)
 {
 	gboolean stay = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(keep));
 
-	if (opt_print) {
-		g_print("%s\n", emoji);
+	if (mode_print) {
+		if (caller)
+			g_application_command_line_print(caller, "%s\n", emoji);
+		else
+			g_print("%s\n", emoji);
+		printed = TRUE;
 		if (!stay)
 			close_window();
 	} else if (stay) { /* added to the line, which copies itself */
 		gint end = gtk_entry_get_text_length(GTK_ENTRY(collected));
 
 		gtk_editable_insert_text(GTK_EDITABLE(collected), emoji, -1, &end);
+	} else if (mode_type) {
+		type_later(emoji);
+		close_window();
 	} else {
 		copy(emoji);
 		close_window();
@@ -144,7 +221,7 @@ static void on_collected_changed(GtkEditable *entry)
 {
 	const gchar *s = gtk_entry_get_text(GTK_ENTRY(entry));
 
-	if (*s)
+	if (*s && !mode_type)
 		copy(s);
 }
 
@@ -157,7 +234,7 @@ static void on_keep_toggled(GtkToggleButton *button)
 {
 	gboolean on = gtk_toggle_button_get_active(button);
 
-	gtk_widget_set_visible(collected, on && !opt_print);
+	gtk_widget_set_visible(collected, on && !mode_print);
 	keep_save(on);
 }
 
@@ -175,26 +252,12 @@ static gboolean on_delete(GtkWidget *widget)
 	return TRUE;
 }
 
-int main(int argc, char **argv)
+static void create_window(void)
 {
-	GOptionEntry entries[] = {
-		{ "print", 'p', 0, G_OPTION_ARG_NONE, &opt_print, "Print the emoji instead of copying it to the clipboard", NULL },
-		{ "version", 0, 0, G_OPTION_ARG_NONE, &opt_version, "Show the version", NULL },
-		{ NULL, 0, 0, G_OPTION_ARG_NONE, NULL, NULL, NULL }
-	};
-	GError *error = NULL;
 	GtkWidget *row;
 
-	if (!gtk_init_with_args(&argc, &argv, "- pick an emoji: copied to the clipboard. The hand: skin tone, right click: one emoji's; "
-		"Ctrl+wheel, Ctrl+plus/minus/0: size; the pin: keep the window to pick several; Esc: close", entries, NULL, &error)) {
-		g_printerr("emoji-picker: %s\n", error ? error->message : "cannot open the display");
-		return 1;
-	}
-	if (opt_version) {
-		g_print("emoji-picker %s\n", VERSION);
-		return 0;
-	}
 	window = emoji_picker_window_new(picked, NULL);
+	gtk_window_set_application(GTK_WINDOW(window), app);
 	gtk_window_set_title(GTK_WINDOW(window), "Emoji");
 	gtk_window_set_icon_name(GTK_WINDOW(window), "face-smile");
 	gtk_window_set_position(GTK_WINDOW(window), GTK_WIN_POS_MOUSE);
@@ -221,11 +284,63 @@ int main(int argc, char **argv)
 	gtk_box_pack_end(GTK_BOX(gtk_bin_get_child(GTK_BIN(window))), row, FALSE, FALSE, 0);
 	gtk_widget_show_all(row);
 	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(keep), keep_load());
-	on_keep_toggled(GTK_TOGGLE_BUTTON(keep));
 	g_signal_connect(keep, "toggled", G_CALLBACK(on_keep_toggled), NULL);
+}
 
-	gtk_widget_show(window);
-	gtk_main();
-	g_settings_sync(); /* the recent ones */
+/* Every start, the first one and the ones after it (which hand it over and wait). */
+static gint on_command_line(GApplication *application, GApplicationCommandLine *cl)
+{
+	GVariantDict *options = g_application_command_line_get_options_dict(cl);
+	gboolean print = g_variant_dict_contains(options, "print");
+
+	/* the hotkey again: away (not for --print, a script waiting for an emoji) */
+	if (!print && window && gtk_widget_get_visible(window) && gtk_window_is_active(GTK_WINDOW(window))) {
+		close_window();
+		return 0;
+	}
+	if (!window)
+		create_window();
+	release_caller();
+	mode_print = print;
+	mode_type = !mode_print && g_variant_dict_contains(options, "type");
+	printed = FALSE;
+	if (mode_print && g_application_command_line_get_is_remote(cl))
+		caller = g_object_ref(cl); /* it waits until the emoji is printed to it */
+	on_keep_toggled(GTK_TOGGLE_BUTTON(keep));
+	gtk_window_present(GTK_WINDOW(window));
 	return 0;
+}
+
+static gint on_local_options(GApplication *application, GVariantDict *options)
+{
+	if (g_variant_dict_contains(options, "version")) {
+		g_print("emoji-picker %s\n", VERSION);
+		return 0;
+	}
+	return -1;
+}
+
+int main(int argc, char **argv)
+{
+	GOptionEntry entries[] = {
+		{ "type", 't', 0, G_OPTION_ARG_NONE, NULL,
+		  "Type the emoji into the window that had the focus (xdotool, on Wayland wtype)", NULL },
+		{ "print", 'p', 0, G_OPTION_ARG_NONE, NULL, "Print the emoji instead of copying it to the clipboard", NULL },
+		{ "version", 0, 0, G_OPTION_ARG_NONE, NULL, "Show the version", NULL },
+		{ NULL, 0, 0, G_OPTION_ARG_NONE, NULL, NULL, NULL }
+	};
+	gint status;
+
+	app = gtk_application_new("io.github.sfslinux.EmojiPicker", G_APPLICATION_HANDLES_COMMAND_LINE);
+	g_application_add_main_option_entries(G_APPLICATION(app), entries);
+	g_application_set_option_context_summary(G_APPLICATION(app),
+		"Pick an emoji: it is copied to the clipboard. The hand: skin tone, right click: one emoji's;\n"
+		"Ctrl+wheel, Ctrl+plus/minus/0: size; the pin: keep the window to pick several; Esc: close.\n"
+		"Started again, it shows its window, or hides it when it is in front.");
+	g_signal_connect(app, "command-line", G_CALLBACK(on_command_line), NULL);
+	g_signal_connect(app, "handle-local-options", G_CALLBACK(on_local_options), NULL);
+	status = g_application_run(G_APPLICATION(app), argc, argv);
+	g_settings_sync(); /* the recent ones */
+	g_object_unref(app);
+	return status ? status : exit_code;
 }
