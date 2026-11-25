@@ -10,7 +10,10 @@ included, where GTK 3's own chooser stays empty.
   (or the Menu key, or a long press) on one emoji: its own tone;
 - Ctrl+wheel, Ctrl+plus/minus/0 or the two buttons by the search: size,
   kept with the tone in `~/.config/emojipicker.conf`;
-- Enter picks the first emoji found, Esc closes.
+- Enter picks the first emoji found, Esc closes;
+- 📌 at the bottom keeps the window open to pick several: each one is added
+  to a line there, and the clipboard holds the whole line (it can be edited,
+  ✕ clears it). Kept in `~/.config/emojipicker.conf`.
 
 After a pick the window closes, and the program waits in the background
 until something else is copied: on X11 a clipboard lasts only as long as
@@ -47,7 +50,10 @@ GPL-2.0-or-later.
 - рука у поиска: оттенок кожи для всех эмодзи; правая кнопка на эмодзи: его
   собственный оттенок;
 - Ctrl+колесо, Ctrl+плюс/минус/0 или кнопки у поиска: размер;
-- Enter выбирает первое найденное, Esc закрывает.
+- Enter выбирает первое найденное, Esc закрывает;
+- 📌 внизу: окно не закрывается, можно выбрать несколько. Каждое выбранное
+  добавляется в строку внизу, в буфере обмена вся строка (её можно править,
+  ✕ очищает). Запоминается.
 
 После выбора окно закрывается, а программа ждёт в фоне, пока не скопируют
 что-то другое: в X11 буфер обмена живёт, пока работает его владелец.
