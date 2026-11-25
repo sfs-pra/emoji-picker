@@ -7,6 +7,10 @@ included, where GTK 3's own chooser stays empty.
 - search by name and keywords, in the desktop's language and in English
   (GTK's emoji data);
 - sections, recently used ones (shared with GTK's chooser);
+- Ω at the bottom: symbols that are not emoji, with English and Russian names:
+  arrows, math, fractions and indices, Greek letters, currencies, typography
+  (« » — … ™ № °), box drawing, shapes, signs (✓ ⌘ ⚠), cards, notes and
+  chess. Any installed font that has them draws them; they go in as text;
 - the hand by the search: skin tone for all emoji that have tones; right click
   (or the Menu key, or a long press) on one emoji: its own tone;
 - Ctrl+wheel, Ctrl+plus/minus/0 or the two buttons by the search: size,
@@ -38,8 +42,8 @@ is closed (Esc).
 Needs GTK 3 only. An emoji font (noto-fonts-emoji, ttf-twemoji-mozilla...)
 is needed to see emoji at all.
 
-The chooser is `emojipicker.c`, the same file as in l3afpad (Edit -> Insert
-Emoji); keep the two copies the same.
+The chooser is `emojipicker.c` with `emojisymbols.h`, the same files as in
+l3afpad (Edit -> Insert Emoji); keep the copies the same.
 
 ## Build
 
@@ -59,6 +63,10 @@ GPL-2.0-or-later.
 
 - поиск по названию и ключевым словам на языке системы и по-английски, разделы,
   недавние;
+- Ω внизу: символы, которые не эмодзи, с русскими и английскими названиями:
+  стрелки, математика, дроби и индексы, греческие буквы, валюты, типографика
+  (« » — … ™ № °), рамки, фигуры, знаки (✓ ⌘ ⚠), карты, ноты, шахматы.
+  Рисует любой установленный шрифт, где они есть; вставляются как текст;
 - рука у поиска: оттенок кожи для всех эмодзи; правая кнопка на эмодзи: его
   собственный оттенок;
 - Ctrl+колесо, Ctrl+плюс/минус/0 или кнопки у поиска: размер;
