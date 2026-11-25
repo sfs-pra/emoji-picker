@@ -7,7 +7,7 @@
  *  its own (X11 keeps a clipboard only as long as its owner runs), like xclip does,
  *  and ends when something else is copied. A clipboard manager gets it as well.
  *
- *  With 📌 down the window stays: each emoji picked is added to a line at the bottom,
+ *  With the pin (📌) down the window stays: each emoji picked is added to a line at the bottom,
  *  and the clipboard holds that whole line (which can be edited); with --type the line
  *  is typed when the window is closed.
  *
@@ -22,7 +22,7 @@
 
 #include "emojipicker.h"
 
-#define VERSION "1.3.2"
+#define VERSION "1.3.3"
 #define TYPE_DELAY 250 /* ms for the window manager to give the focus back */
 
 static GtkApplication *app;
@@ -269,7 +269,12 @@ static void create_window(void)
 	/* a row above the section buttons: 📌 and the line of emoji picked */
 	row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
 	g_object_set(row, "margin", 4, NULL);
-	keep = gtk_toggle_button_new_with_label("\xf0\x9f\x93\x8c"); /* 📌 */
+	keep = gtk_toggle_button_new();
+	gtk_container_add(GTK_CONTAINER(keep), gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "view-pin-symbolic")
+		? gtk_image_new_from_icon_name("view-pin-symbolic", GTK_ICON_SIZE_BUTTON)
+		: gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "changes-prevent-symbolic") /* older Adwaita: a lock */
+		? gtk_image_new_from_icon_name("changes-prevent-symbolic", GTK_ICON_SIZE_BUTTON)
+		: gtk_label_new("\xf0\x9f\x93\x8c")); /* 📌 */
 	gtk_button_set_relief(GTK_BUTTON(keep), GTK_RELIEF_NONE);
 	gtk_widget_set_focus_on_click(keep, FALSE);
 	gtk_widget_set_tooltip_text(keep, text(T_KEEP));

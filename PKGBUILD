@@ -1,6 +1,6 @@
 # Maintainer: sfslinux <sfslinux@gmail.com>
 pkgname=emoji-picker
-pkgver=1.3.2
+pkgver=1.3.3
 pkgrel=1
 pkgdesc='Pick an emoji (skin tones, search, any emoji font): copy it, type it or print it'
 arch=('x86_64')
@@ -11,8 +11,8 @@ optdepends=('noto-fonts-emoji: an emoji font'
             'xdotool: --type on X11'
             'wtype: --type on Wayland')
 source=(main.c emojipicker.c emojipicker.h emojisymbols.h Makefile emoji-picker.desktop README.md)
-sha256sums=('15df058ee0a9ea1787258b6b8ff5667f2ce37a02de87e308e9a5e9340b64d682'
-            'f530e513aa8b306892d4fdd2634f70ffc6913153ecb570d73cd867815e7dac7e'
+sha256sums=('a19165371f5eb0ffbba03bce0aa78fcfea396edffbcb45df9946bd5e86796ff1'
+            '6facc8cfbd6e1c87605e672d6cf1234bfefd948c77ea4737689adf22b78f0d6b'
             'f25162b611f78853dd5ddf56aef1b5e381d7fabdb7c203bc9e19f7a84d4fd588'
             '2c9c8e9a7455c7feb18add0b9a0529b7e1db8d2f57e57230b53c49c1b7854cea'
             '2d4de327cf34f255c1277f7fce0d654b1a7b76bfecee4a973dddcb32150ea60a'
