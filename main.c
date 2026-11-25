@@ -22,7 +22,7 @@
 
 #include "emojipicker.h"
 
-#define VERSION "1.4"
+#define VERSION "1.4.1"
 #define TYPE_DELAY 250 /* ms for the window manager to give the focus back */
 
 static GtkApplication *app;
