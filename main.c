@@ -22,7 +22,7 @@
 
 #include "emojipicker.h"
 
-#define VERSION "1.3.3"
+#define VERSION "1.4"
 #define TYPE_DELAY 250 /* ms for the window manager to give the focus back */
 
 static GtkApplication *app;
@@ -255,6 +255,7 @@ static gboolean on_delete(GtkWidget *widget)
 static void create_window(void)
 {
 	GtkWidget *row;
+	GtkCssProvider *css;
 
 	window = emoji_picker_window_new(picked, NULL);
 	gtk_window_set_application(GTK_WINDOW(window), app);
@@ -276,6 +277,13 @@ static void create_window(void)
 		? gtk_image_new_from_icon_name("changes-prevent-symbolic", GTK_ICON_SIZE_BUTTON)
 		: gtk_label_new("\xf0\x9f\x93\x8c")); /* 📌 */
 	gtk_button_set_relief(GTK_BUTTON(keep), GTK_RELIEF_NONE);
+	gtk_style_context_add_class(gtk_widget_get_style_context(keep), "pin");
+	css = gtk_css_provider_new(); /* monochrome, in the accent color while down */
+	gtk_css_provider_load_from_data(css, "button.pin:checked image, button.pin:checked label "
+		"{ color: @theme_selected_bg_color; }", -1, NULL);
+	gtk_style_context_add_provider_for_screen(gtk_widget_get_screen(keep), GTK_STYLE_PROVIDER(css),
+		GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+	g_object_unref(css);
 	gtk_widget_set_focus_on_click(keep, FALSE);
 	gtk_widget_set_tooltip_text(keep, text(T_KEEP));
 	gtk_box_pack_start(GTK_BOX(row), keep, FALSE, FALSE, 0);

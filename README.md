@@ -15,7 +15,10 @@ included, where GTK 3's own chooser stays empty.
   (or the Menu key, or a long press) on one emoji: its own tone;
 - Ctrl+wheel, Ctrl+plus/minus/0 or the two buttons by the search: size,
   kept with the tone in `~/.config/emojipicker.conf`;
-- Enter picks the first emoji found, Esc closes;
+- keyboard: type to search (the search has the focus), Enter picks the first
+  found; Down goes to the emoji, the arrows move between them across sections
+  (Up from the top: back to the search), Enter or Space picks; typing on the
+  emoji goes on in the search; Esc empties the search, then closes;
 - 📌 at the bottom keeps the window open to pick several: each one is added
   to a line there, and the clipboard holds the whole line (it can be edited,
   ✕ clears it). Kept in `~/.config/emojipicker.conf`.
@@ -70,7 +73,10 @@ GPL-2.0-or-later.
 - рука у поиска: оттенок кожи для всех эмодзи; правая кнопка на эмодзи: его
   собственный оттенок;
 - Ctrl+колесо, Ctrl+плюс/минус/0 или кнопки у поиска: размер;
-- Enter выбирает первое найденное, Esc закрывает;
+- клавиатура: сразу печатайте для поиска, Enter выбирает первое найденное;
+  стрелка вниз — к эмодзи, стрелки ходят по ним и между разделами (вверх с
+  первой строки — обратно в поиск), Enter или пробел выбирает; набор букв на
+  эмодзи продолжает поиск; Esc сначала очищает поиск, потом закрывает;
 - 📌 внизу: окно не закрывается, можно выбрать несколько. Каждое выбранное
   добавляется в строку внизу, в буфере обмена вся строка (её можно править,
   ✕ очищает). Запоминается.
