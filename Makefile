@@ -1,7 +1,7 @@
 PREFIX ?= /usr
 CFLAGS ?= -O2 -Wall
-GTK_CFLAGS := $(shell pkg-config --cflags gtk+-3.0)
-GTK_LIBS := $(shell pkg-config --libs gtk+-3.0)
+GTK_CFLAGS := $(shell pkg-config --cflags gtk+-3.0 fontconfig)
+GTK_LIBS := $(shell pkg-config --libs gtk+-3.0 fontconfig)
 
 emoji-picker: main.c emojipicker.c emojipicker.h emojisymbols.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(GTK_CFLAGS) -o $@ main.c emojipicker.c $(LDFLAGS) $(GTK_LIBS)
