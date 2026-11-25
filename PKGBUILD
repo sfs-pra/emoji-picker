@@ -12,7 +12,7 @@ optdepends=('noto-fonts-emoji: an emoji font'
             'wtype: --type on Wayland')
 source=(main.c emojipicker.c emojipicker.h emojisymbols.h Makefile emoji-picker.desktop README.md)
 sha256sums=('3d2daaa420478fac5cafff0564657d1e445af92a18232232734cc32925d7eb98'
-            '621315c4d083336be7d437f6e6d3852b80a18a9fee690d7614fab00ccc1cfd70'
+            '83cdf26d34f1c10c026523bb767b4d6a1999e759b955752ecea19258d91c2dda'
             'f25162b611f78853dd5ddf56aef1b5e381d7fabdb7c203bc9e19f7a84d4fd588'
             '2c9c8e9a7455c7feb18add0b9a0529b7e1db8d2f57e57230b53c49c1b7854cea'
             '2d4de327cf34f255c1277f7fce0d654b1a7b76bfecee4a973dddcb32150ea60a'
