@@ -6,9 +6,10 @@ included, where GTK 3's own chooser stays empty.
 
 - search by name and keywords, in the desktop's language (GTK's emoji data);
 - sections, recently used ones (shared with GTK's chooser);
-- right click (or the Menu key, or a long press) on an emoji: skin tones;
+- the hand by the search: skin tone for all emoji that have tones; right click
+  (or the Menu key, or a long press) on one emoji: its own tone;
 - Ctrl+wheel, Ctrl+plus/minus/0 or the two buttons by the search: size,
-  kept in `~/.config/emojipicker.conf`;
+  kept with the tone in `~/.config/emojipicker.conf`;
 - Enter picks the first emoji found, Esc closes.
 
 After a pick the window closes, and the program waits in the background
@@ -43,7 +44,8 @@ GPL-2.0-or-later.
 числе с Twemoji Mozilla, с которым окно выбора GTK 3 пустое.
 
 - поиск по названию и ключевым словам на языке системы, разделы, недавние;
-- правая кнопка на эмодзи: оттенки кожи;
+- рука у поиска: оттенок кожи для всех эмодзи; правая кнопка на эмодзи: его
+  собственный оттенок;
 - Ctrl+колесо, Ctrl+плюс/минус/0 или кнопки у поиска: размер;
 - Enter выбирает первое найденное, Esc закрывает.
 

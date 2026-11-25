@@ -79,7 +79,7 @@ int main(int argc, char **argv)
 	};
 	GError *error = NULL;
 
-	if (!gtk_init_with_args(&argc, &argv, "- pick an emoji: copied to the clipboard. Right click: skin tones; "
+	if (!gtk_init_with_args(&argc, &argv, "- pick an emoji: copied to the clipboard. The hand: skin tone, right click: one emoji's; "
 		"Ctrl+wheel, Ctrl+plus/minus/0: size; Esc: close", entries, NULL, &error)) {
 		g_printerr("emoji-picker: %s\n", error ? error->message : "cannot open the display");
 		return 1;
