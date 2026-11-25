@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Emoji Picker
+Name[ru]=Выбор эмодзи
+Comment=Pick an emoji and copy it to the clipboard
+Comment[ru]=Выбрать эмодзи и скопировать в буфер обмена
+Exec=emoji-picker
+Icon=face-smile
+Terminal=false
+Categories=GTK;Utility;
+Keywords=emoji;smiley;character;
+Keywords[ru]=эмодзи;смайлик;символ;

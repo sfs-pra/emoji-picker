@@ -1,0 +1,51 @@
+# emoji-picker
+
+A small GTK 3 window to pick an emoji: it goes to the clipboard (or, with
+`--print`, to standard output). Works with any emoji font, Twemoji Mozilla
+included, where GTK 3's own chooser stays empty.
+
+- search by name and keywords, in the desktop's language (GTK's emoji data);
+- sections, recently used ones (shared with GTK's chooser);
+- right click (or the Menu key, or a long press) on an emoji: skin tones;
+- Ctrl+wheel, Ctrl+plus/minus/0 or the two buttons by the search: size,
+  kept in `~/.config/emojipicker.conf`;
+- Enter picks the first emoji found, Esc closes.
+
+After a pick the window closes, and the program waits in the background
+until something else is copied: on X11 a clipboard lasts only as long as
+its owner runs (like `xclip`). A clipboard manager also gets a copy.
+
+```sh
+emoji-picker            # copy to the clipboard
+emoji-picker --print    # print, e.g. for scripts: xdotool type "$(emoji-picker -p)"
+```
+
+Needs GTK 3 only. An emoji font (noto-fonts-emoji, ttf-twemoji-mozilla...)
+is needed to see emoji at all.
+
+The chooser is `emojipicker.c`, the same file as in l3afpad (Edit -> Insert
+Emoji); keep the two copies the same.
+
+## Build
+
+```sh
+make && sudo make install    # PREFIX=/usr by default
+```
+
+GPL-2.0-or-later.
+
+---
+
+# emoji-picker (по-русски)
+
+Маленькое окно GTK 3 для выбора эмодзи: выбранное попадает в буфер обмена
+(или с `--print` в стандартный вывод). Работает с любым шрифтом эмодзи, в том
+числе с Twemoji Mozilla, с которым окно выбора GTK 3 пустое.
+
+- поиск по названию и ключевым словам на языке системы, разделы, недавние;
+- правая кнопка на эмодзи: оттенки кожи;
+- Ctrl+колесо, Ctrl+плюс/минус/0 или кнопки у поиска: размер;
+- Enter выбирает первое найденное, Esc закрывает.
+
+После выбора окно закрывается, а программа ждёт в фоне, пока не скопируют
+что-то другое: в X11 буфер обмена живёт, пока работает его владелец.

@@ -1,0 +1,4 @@
+emoji-picker
+*.pkg.tar.zst
+src/
+pkg/
