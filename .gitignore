@@ -2,3 +2,4 @@ emoji-picker
 *.pkg.tar.zst
 src/
 pkg/
+emoji-picker-git/

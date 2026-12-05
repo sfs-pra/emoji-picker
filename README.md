@@ -54,6 +54,9 @@ l3afpad (Edit -> Insert Emoji); keep the copies the same.
 make && sudo make install    # PREFIX=/usr by default
 ```
 
+Arch Linux: `PKGBUILD` here builds `emoji-picker-git` from
+https://github.com/sfs-pra/emoji-picker (`makepkg -si`).
+
 GPL-2.0-or-later.
 
 ---
