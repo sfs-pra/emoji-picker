@@ -1,12 +1,12 @@
 # Maintainer: sfslinux <sfslinux@gmail.com>
 pkgname=emoji-picker-git
-pkgver=1.4.1.r0.g25b78c0
+pkgver=1.4.1.r1.gf054fb0
 pkgrel=1
 pkgdesc='Pick an emoji (skin tones, search, any emoji font): copy it, type it or print it'
 arch=('x86_64')
 url='https://github.com/sfs-pra/emoji-picker'
 license=('GPL-2.0-or-later')
-depends=('gtk3' 'fontconfig')
+depends=('fontconfig' 'glib2' 'glibc' 'gtk3' 'pango')
 makedepends=('git')
 optdepends=('noto-fonts-emoji: an emoji font'
             'ttf-twemoji: another emoji font'
